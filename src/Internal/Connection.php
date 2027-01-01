@@ -25,6 +25,9 @@ use JsonException;
  */
 final class Connection
 {
+    /** Seconds per usleep() call. */
+    private const float MAX_SLEEP = 1000.0;
+
     public function __construct(
         private readonly ClientOptions $options,
         private readonly HttpClient $httpClient,
@@ -108,12 +111,18 @@ final class Connection
         }
     }
 
+    /**
+     * usleep() cuts its argument to 32 bits (about 4295 seconds), so longer
+     * delays are split.
+     */
     private function wait(int $attempt): void
     {
         $delay = min($this->options->maxRetryDelay, $this->options->retryBaseDelay * (2 ** $attempt));
 
-        if ($delay > 0.0) {
-            usleep((int) ($delay * 1_000_000));
+        while ($delay > 0.0) {
+            $step = min($delay, self::MAX_SLEEP);
+            usleep((int) ($step * 1_000_000));
+            $delay -= $step;
         }
     }
 }

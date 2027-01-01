@@ -14,7 +14,9 @@ use GoSuccess\Osv\Http\Method;
 use GoSuccess\Osv\Http\Response;
 use GoSuccess\Osv\Internal\Connection;
 use GoSuccess\Osv\Tests\Support\MockHttpClient;
+use GoSuccess\Osv\Tests\Support\SleepRecorder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Connection::class)]
@@ -107,6 +109,21 @@ final class ConnectionTest extends TestCase
 
         self::assertSame(200, $connection->get(self::URI)->statusCode);
         self::assertSame(2, $http->callCount());
+    }
+
+    /**
+     * usleep() cuts its argument to 32 bits, so a longer delay needs several calls.
+     */
+    #[RunInSeparateProcess]
+    public function testLongDelayIsWaitedCompletely(): void
+    {
+        SleepRecorder::install();
+        $http = new MockHttpClient(new Response(503), new Response(200, '{}'));
+
+        new Connection(new ClientOptions(maxRetries: 1, retryBaseDelay: 4296.5, maxRetryDelay: 4296.5), $http)->get(self::URI);
+
+        self::assertSame(4_296_500_000, array_sum(SleepRecorder::$microseconds));
+        self::assertLessThanOrEqual(0xFFFFFFFF, max([0, ...SleepRecorder::$microseconds]));
     }
 
     public function testNothingIsRetriedByDefault(): void

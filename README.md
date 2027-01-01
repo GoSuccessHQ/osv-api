@@ -102,6 +102,9 @@ version.
   `medium` < `high` < `critical`) with `isAtLeast()` for thresholds; `null` when
   the record has no Ubuntu rating. Ubuntu security notices (`USN-…`) also show
   up as results and carry no priority.
+- Some records rate each affected package instead of the whole record. Those
+  ratings are in `severity` of the `affected` entries; `ubuntuPriority()` and
+  `cvssBaseScore()` then return the highest one.
 - `cvssBaseScore()`: the highest CVSS v3.0/v3.1 base score of the record,
   computed with the formula of the v3.1 specification; `null` without a v3
   vector. CVSS v2 and v4 vectors are kept in `severity` but not computed. Many

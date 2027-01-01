@@ -110,7 +110,8 @@ version.
   vector. CVSS v2 and v4 vectors are kept in `severity` but not computed. Many
   records have no CVSS vector at all (Go records, many Ubuntu records).
 - `affectedPackage($ecosystem, $name)` and `fixedVersions($ecosystem, $name)`:
-  a record usually lists the same package for several releases; an empty list of
+  a record usually lists the same package for several releases; names match like
+  in the API, so `Django` finds the PyPI package `django`; an empty list of
   fixed versions means that no fixed version is known yet. Commits of `GIT`
   ranges are not versions; they are in the `events` of the range.
 - `isWithdrawn()`.

@@ -37,12 +37,17 @@ final readonly class Range
     }
 
     /**
-     * The versions that fix the range, in the order of the events.
+     * The versions that fix the range, in the order of the events. Empty for a
+     * `GIT` range: its events are commit hashes, see {@see $events}.
      *
      * @return list<string>
      */
     public function fixedVersions(): array
     {
+        if ($this->type === 'GIT') {
+            return [];
+        }
+
         $fixed = [];
 
         foreach ($this->events as $event) {

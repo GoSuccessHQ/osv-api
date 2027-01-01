@@ -111,7 +111,8 @@ version.
   records have no CVSS vector at all (Go records, many Ubuntu records).
 - `affectedPackage($ecosystem, $name)` and `fixedVersions($ecosystem, $name)`:
   a record usually lists the same package for several releases; an empty list of
-  fixed versions means that no fix is known yet.
+  fixed versions means that no fixed version is known yet. Commits of `GIT`
+  ranges are not versions; they are in the `events` of the range.
 - `isWithdrawn()`.
 
 Field problems never throw: a missing field or a value of the wrong type becomes

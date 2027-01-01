@@ -17,6 +17,8 @@ final readonly class Affected
      * @param array<string, mixed> $ecosystemSpecific free-form data of the ecosystem, e.g.
      *                                                Ubuntu's `priority_reason` and `binaries`
      * @param array<string, mixed> $databaseSpecific  free-form data of the source database
+     * @param list<Severity>       $severity          ratings of this package; a record rates either its
+     *                                                packages or, in {@see Vulnerability::$severity}, itself
      */
     public function __construct(
         public Package $package,
@@ -24,6 +26,7 @@ final readonly class Affected
         public array $versions,
         public array $ecosystemSpecific,
         public array $databaseSpecific,
+        public array $severity = [],
     ) {}
 
     /**
@@ -39,6 +42,7 @@ final readonly class Affected
             Read::stringList($data['versions'] ?? null),
             Read::object($data['ecosystem_specific'] ?? null),
             Read::object($data['database_specific'] ?? null),
+            array_values(array_map(Severity::fromArray(...), Read::array($data['severity'] ?? null))),
         );
     }
 

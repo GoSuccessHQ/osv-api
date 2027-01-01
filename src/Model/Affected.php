@@ -48,7 +48,7 @@ final readonly class Affected
 
     /**
      * The versions that fix this package, across all ranges. Empty means: no
-     * fix is known (yet).
+     * fixed version is known (yet).
      *
      * @return list<string>
      */

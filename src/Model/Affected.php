@@ -12,11 +12,12 @@ use GoSuccess\Osv\Internal\Read;
 final readonly class Affected
 {
     /**
-     * @param list<Range>          $ranges
-     * @param list<string>         $versions          versions listed as affected
-     * @param array<string, mixed> $ecosystemSpecific free-form data of the ecosystem, e.g.
-     *                                                Ubuntu's `priority_reason` and `binaries`
-     * @param array<string, mixed> $databaseSpecific  free-form data of the source database
+     * @param list<Range>             $ranges
+     * @param list<string>            $versions          versions listed as affected
+     * @param array<array-key, mixed> $ecosystemSpecific free-form data of the ecosystem, e.g.
+     *                                                   Ubuntu's `priority_reason` and `binaries`;
+     *                                                   PHP turns numeric keys into integers
+     * @param array<array-key, mixed> $databaseSpecific  free-form data of the source database
      * @param list<Severity>       $severity          ratings of this package; a record rates either its
      *                                                packages or, in {@see Vulnerability::$severity}, itself
      */
@@ -40,8 +41,8 @@ final readonly class Affected
             Package::fromArray($data['package'] ?? null),
             array_values(array_map(Range::fromArray(...), Read::array($data['ranges'] ?? null))),
             Read::stringList($data['versions'] ?? null),
-            Read::object($data['ecosystem_specific'] ?? null),
-            Read::object($data['database_specific'] ?? null),
+            Read::array($data['ecosystem_specific'] ?? null),
+            Read::array($data['database_specific'] ?? null),
             array_values(array_map(Severity::fromArray(...), Read::array($data['severity'] ?? null))),
         );
     }
